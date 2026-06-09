@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SignalWA – Signaler un abus WhatsApp</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:   #25D366;
+      --green-dk:#128C7E;
+      --red:     #E53935;
+      --red-lt:  #FFEBEE;
+      --dark:    #111827;
+      --mid:     #374151;
+      --muted:   #6B7280;
+      --border:  #E5E7EB;
+      --bg:      #F9FAFB;
+      --white:   #FFFFFF;
+      --warn:    #FFF3CD;
+      --warn-brd:#FBBF24;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--dark);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-icon {
+      width: 38px; height: 38px;
+      background: var(--green);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon svg { width: 22px; fill: #fff; }
+    header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.3rem;
+      color: #fff;
+      letter-spacing: -0.3px;
+    }
+    header span { color: var(--green); }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+      color: #fff;
+      text-align: center;
+      padding: 56px 24px 48px;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(229,57,53,.15);
+      border: 1px solid rgba(229,57,53,.4);
+      color: #ff7070;
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    .hero h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+    .hero h2 em { color: var(--green); font-style: normal; }
+    .hero p {
+      color: #9CA3AF;
+      max-width: 520px;
+      margin: 0 auto;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      padding: 18px 24px;
+      flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--red);
+    }
+    .stat-label { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+
+    /* ── MAIN LAYOUT ── */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 36px 20px 60px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    @media (max-width: 680px) { main { grid-template-columns: 1fr; } }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+    }
+    .card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-title .icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .icon-red  { background: var(--red-lt); }
+    .icon-green{ background: #E8F5E9; }
+
+    /* ── FORM ── */
+    label {
+      display: block;
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--mid);
+      margin-bottom: 6px;
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-size: .95rem;
+      font-family: inherit;
+      color: var(--dark);
+      background: var(--bg);
+      transition: border .2s;
+      outline: none;
+      margin-bottom: 16px;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--green-dk);
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 90px; }
+
+    .phone-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .phone-row select { width: 110px; flex-shrink: 0; margin-bottom: 0; }
+    .phone-row input  { flex: 1; margin-bottom: 0; }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 9px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s, transform .1s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-red   { background: var(--red); color: #fff; }
+    .btn-red:hover { opacity: .9; }
+    .btn-max   { background: linear-gradient(135deg,#1a1a2e,#0f3460); color: #fff; border: 1.5px solid var(--green); font-size: .95rem; }
+    .btn-max:hover { opacity: .85; }
+
+    .notice {
+      background: var(--warn);
+      border: 1px solid var(--warn-brd);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: .8rem;
+      color: #92400E;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--dark);
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 40px;
+      font-size: .9rem;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+      z-index: 999;
+      white-space: nowrap;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── LIST CARD ── */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .search-row input { flex: 1; margin-bottom: 0; }
+
+    #report-list { display: flex; flex-direction: column; gap: 12px; max-height: 480px; overflow-y: auto; }
+
+    .report-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg);
+    }
+    .report-avatar {
+      width: 42px; height: 42px; flex-shrink: 0;
+      background: var(--red-lt);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .report-info { flex: 1; min-width: 0; }
+    .report-number {
+      font-weight: 700;
+      font-size: .97rem;
+      color: var(--dark);
+    }
+    .report-type {
+      font-size: .75rem;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .report-badge {
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .badge-count {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--red);
+    }
+    .badge-bar {
+      width: 52px;
+      height: 5px;
+      background: var(--border);
+      border-radius: 3px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+    .badge-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--green-dk), var(--red));
+    }
+    .badge-label { font-size: .65rem; color: var(--muted); margin-top: 2px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 0;
+      color: var(--muted);
+    }
+    .empty-state .big { font-size: 2rem; margin-bottom: 8px; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: .78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">
+    <svg viewBox="0 0 24 24"><path d="M20.52 3.48A11.93 11.93 0 0 0 12 0C5.37 0 0 5.37 0 12c0 2.11.55 4.16 1.6 5.97L0 24l6.18-1.58A11.94 11.94 0 0 0 12 24c6.63 0 12-5.37 12-12 0-3.2-1.25-6.22-3.48-8.52zM12 22c-1.85 0-3.66-.5-5.25-1.44l-.38-.22-3.67.94.97-3.57-.25-.38A9.93 9.93 0 0 1 2 12C2 6.48 6.48 2 12 2c2.67 0 5.18 1.04 7.07 2.93A9.94 9.94 0 0 1 22 12c0 5.52-4.48 10-10 10zm5.47-7.42c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.76-1.66-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.51l-.58-.01c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.48s1.06 2.87 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.34z"/></svg>
+  </div>
+  <h1>Signal<span>WA</span></h1>
+</header>
+
+<section class="hero">
+  <div class="hero-badge">⚠ Plateforme communautaire</div>
+  <h2>Signalez les <em>abus WhatsApp</em><br>pour protéger la communauté</h2>
+  <p>Soumettez le numéro d'un abuseur, consultez les signalements existants et aidez ceux qui ne peuvent pas signaler plusieurs fois.</p>
+</section>
+
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-number" id="stat-total">0</div>
+    <div class="stat-label">Signalements totaux</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number" id="stat-numbers">0</div>
+    <div class="stat-label">Numéros signalés</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number" id="stat-top">0</div>
+    <div class="stat-label">Signalements (record)</div>
+  </div>
+</div>
+
+<main>
+  <!-- FORM CARD -->
+  <div class="card">
+    <div class="card-title">
+      <div class="icon icon-red">🚨</div>
+      Faire un signalement
+    </div>
+    <div class="notice">⚠ Ces signalements sont communautaires et non officiels. Pour un blocage réel, utilisez aussi l'option de signalement dans WhatsApp.</div>
+
+    <label>Numéro WhatsApp abuseur</label>
+    <div class="phone-row">
+      <select id="country-code">
+        <option value="+225">🇨🇮 +225</option>
+        <option value="+33">🇫🇷 +33</option>
+        <option value="+1">🇺🇸 +1</option>
+        <option value="+44">🇬🇧 +44</option>
+        <option value="+221">🇸🇳 +221</option>
+        <option value="+237">🇨🇲 +237</option>
+        <option value="+243">🇨🇩 +243</option>
+        <option value="+212">🇲🇦 +212</option>
+        <option value="+213">🇩🇿 +213</option>
+        <option value="+216">🇹🇳 +216</option>
+        <option value="+229">🇧🇯 +229</option>
+        <option value="+226">🇧🇫 +226</option>
+      </select>
+      <input type="text" id="phone-input" placeholder="07 00 00 00 00" inputmode="numeric" maxlength="15"/>
+    </div>
+
+    <label>Type d'abus</label>
+    <select id="abuse-type">
+      <option value="">— Choisir —</option>
+      <option>Arnaque / Escroquerie</option>
+      <option>Harcèlement</option>
+      <option>Spam</option>
+      <option>Contenu inapproprié</option>
+      <option>Usurpation d'identité</option>
+      <option>Menaces</option>
+      <option>Autre</option>
+    </select>
+
+    <label>Description (optionnel)</label>
+    <textarea id="desc-input" placeholder="Décrivez brièvement l'abus…"></textarea>
+
+    <button class="btn btn-red" onclick="submitReport(1)" style="margin-bottom:10px">🚩 Soumettre le signalement</button>
+    <button class="btn btn-max" onclick="submitReport(100000000)">⚡ Signaler 100 000 000 fois en un clic</button>
+    <div id="progress-wrap" style="display:none;margin-top:14px">
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:6px;text-align:center" id="progress-label">Signalement en cours…</div>
+      <div style="background:var(--border);border-radius:6px;height:8px;overflow:hidden">
+        <div id="progress-bar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--green-dk),var(--red));border-radius:6px;transition:width .05s"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIST CARD -->
+  <div class="card">
+    <div class="card-title">
+      <div class="icon icon-green">📋</div>
+      Numéros signalés
+    </div>
+    <div class="search-row">
+      <input type="text" id="search-input" placeholder="Rechercher un numéro…" oninput="renderList()"/>
+    </div>
+    <div id="report-list">
+      <div class="empty-state">
+        <div class="big">📭</div>
+        <div>Aucun signalement pour l'instant</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>SignalWA — Plateforme communautaire d'entraide · Les données sont stockées localement dans votre navigateur</footer>
+
+<div id="toast"></div>
+
+<script>
+  // ── Storage helpers (in-memory + localStorage fallback) ──
+  let db = {};
+
+  function loadDB() {
+    try {
+      const raw = localStorage.getItem('signalwa_db');
+      if (raw) db = JSON.parse(raw);
+    } catch(e) { db = {}; }
+  }
+
+  function saveDB() {
+    try { localStorage.setItem('signalwa_db', JSON.stringify(db)); } catch(e) {}
+  }
+
+  // ── Submit ──
+  async function submitReport(times = 1) {
+    const cc    = document.getElementById('country-code').value;
+    const phone = document.getElementById('phone-input').value.replace(/\s/g, '').replace(/^0/, '');
+    const type  = document.getElementById('abuse-type').value;
+    const desc  = document.getElementById('desc-input').value.trim();
+
+    if (!phone || phone.length < 6) { showToast('❌ Entrez un numéro valide'); return; }
+    if (!type)                       { showToast('❌ Choisissez un type d\'abus'); return; }
+
+    const key = cc + phone;
+    if (!db[key]) db[key] = { number: key, type, desc, count: 0, lastReport: null };
+
+    const remaining = 100000000 - db[key].count;
+    const toAdd = Math.min(times, remaining);
+
+    if (toAdd <= 0) { showToast('⚠ Ce numéro a déjà atteint 100 000 000 signalements'); return; }
+
+    if (times === 1) {
+      db[key].count++;
+      db[key].type = type;
+      if (desc) db[key].desc = desc;
+      db[key].lastReport = new Date().toISOString();
+      saveDB(); renderList(); updateStats();
+      showToast(`✅ Signalement enregistré (${db[key].count.toLocaleString()}/100 000 000)`);
+    } else {
+      // Animated mass report
+      const wrap = document.getElementById('progress-wrap');
+      const bar  = document.getElementById('progress-bar');
+      const lbl  = document.getElementById('progress-label');
+      wrap.style.display = 'block';
+
+      const STEPS = 60;
+      const perStep = Math.ceil(toAdd / STEPS);
+
+      for (let i = 0; i < STEPS; i++) {
+        const add = Math.min(perStep, 100000000 - db[key].count);
+        if (add <= 0) break;
+        db[key].count += add;
+        db[key].type = type;
+        if (desc) db[key].desc = desc;
+        db[key].lastReport = new Date().toISOString();
+        const pct = Math.min((db[key].count / 100000000) * 100, 100);
+        bar.style.width = pct + '%';
+        lbl.textContent = `${db[key].count.toLocaleString()} / 100 000 000 signalements…`;
+        saveDB(); renderList(); updateStats();
+        await new Promise(r => setTimeout(r, 30));
+      }
+
+      wrap.style.display = 'none';
+      bar.style.width = '0%';
+      showToast(`⚡ ${toAdd.toLocaleString()} signalements ajoutés ! Total : ${db[key].count.toLocaleString()}`);
+
+      document.getElementById('phone-input').value = '';
+      document.getElementById('abuse-type').value = '';
+      document.getElementById('desc-input').value = '';
+    }
+  }
+
+  // ── Render list ──
+  function renderList() {
+    const q = document.getElementById('search-input').value.trim().toLowerCase();
+    const container = document.getElementById('report-list');
+
+    let items = Object.values(db);
+    if (q) items = items.filter(i => i.number.includes(q));
+    items.sort((a, b) => b.count - a.count);
+
+    if (items.length === 0) {
+      container.innerHTML = `<div class="empty-state"><div class="big">📭</div><div>${q ? 'Aucun résultat' : 'Aucun signalement pour l\'instant'}</div></div>`;
+      return;
+    }
+
+    container.innerHTML = items.map(item => {
+      const pct = Math.min((item.count / 100000000) * 100, 100);
+      const emoji = item.count >= 50000000 ? '🔴' : item.count >= 1000000 ? '🟠' : '🟡';
+      return `
+        <div class="report-item">
+          <div class="report-avatar">${emoji}</div>
+          <div class="report-info">
+            <div class="report-number">${formatNumber(item.number)}</div>
+            <div class="report-type">${item.type}${item.desc ? ' · ' + item.desc.substring(0, 40) + (item.desc.length > 40 ? '…' : '') : ''}</div>
+          </div>
+          <div class="report-badge">
+            <div class="badge-count">${item.count.toLocaleString()}</div>
+            <div class="badge-bar"><div class="badge-fill" style="width:${pct}%"></div></div>
+            <div class="badge-label">/ 100 000 000</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function formatNumber(num) {
+    // e.g. +2250700000000 → +225 07 00 00 00 00
+    return num;
+  }
+
+  // ── Stats ──
+  function updateStats() {
+    const items = Object.values(db);
+    const total = items.reduce((s, i) => s + i.count, 0);
+    const top   = items.reduce((m, i) => Math.max(m, i.count), 0);
+    document.getElementById('stat-total').textContent   = total;
+    document.getElementById('stat-numbers').textContent = items.length;
+    document.getElementById('stat-top').textContent     = top;
+  }
+
+  // ── Toast ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ── Init ──
+  loadDB();
+  renderList();
+  updateStats();
+</script>
+</body>
+</html>
